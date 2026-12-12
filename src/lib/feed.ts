@@ -97,6 +97,7 @@ export function buildFeed(episodes: Episode[]): string {
       <itunes:category text="Natural Sciences" />
     </itunes:category>
     <itunes:explicit>yes</itunes:explicit>
+    <itunes:complete>Yes</itunes:complete>
     
 ${items}
     

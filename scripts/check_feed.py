@@ -128,12 +128,14 @@ def main() -> int:
     channel_image = new_channel.find(f"{{{NS['itunes']}}}image")
     if channel_image is None or channel_image.attrib.get("href") != f"{SITE_ORIGIN}/img/logo.png":
         return fail("channel artwork is not https apex")
-    if new_channel.find(f"{{{NS['itunes']}}}complete") is not None or "<itunes:complete" in new:
-        return fail("itunes:complete was added; leave it out until the show is declared finished")
+    complete = new_channel.find(f"{{{NS['itunes']}}}complete")
+    if complete is None or (complete.text or "").strip() != "Yes" or new.count("<itunes:complete") != 1:
+        return fail("channel must carry exactly one <itunes:complete>Yes</itunes:complete> (show declared finished)")
     if ITEM_SUBTITLE.search(new):
         return fail("empty itunes:subtitle remains in the feed text")
 
-    rewritten = new.replace(f"{SITE_ORIGIN}/", f"{LEGACY_ORIGIN}/")
+    rewritten = new.replace("    <itunes:complete>Yes</itunes:complete>\n", "", 1)
+    rewritten = rewritten.replace(f"{SITE_ORIGIN}/", f"{LEGACY_ORIGIN}/")
     rewritten = rewritten.replace('type="audio/mpeg"', 'type="audio/x-mp3"')
     for (old_url, old_name, _length, _mime), (new_url, _name, _new_len, _new_type) in zip(old_rows, new_rows):
         rewritten = rewritten.replace(f"{AUDIO_ORIGIN}/{old_name}", old_url, 1)
